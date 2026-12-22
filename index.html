@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockWise AI</title>
+<meta name="claude:search" content="A supermarket inventory dashboard with sample data: daily stock entry, sales charts, demand forecasts, reorder plans under budget and storage limits, discount simulator and festival calendar.">
+<style>
+:root{--bg:#f5f7f6;--card:#fff;--tx:#17211c;--mu:#617069;--ln:#dfe6e2;--ac:#138a52;--acs:#e3f4ea;--bad:#c6362f;--warn:#a86700;--c2:#2f6fd0;--c3:#d08a12;--c4:#8a52c4;--c5:#c4497a;--c6:#14929c}
+:root[data-theme=dark]{--bg:#0f1513;--card:#18201d;--tx:#e6eee9;--mu:#95a69d;--ln:#2a3631;--ac:#3fca84;--acs:#173426;--bad:#ff7b72;--warn:#e9ac45;--c2:#6fa4ff;--c3:#f0b44a;--c4:#bd90f0;--c5:#f085ae;--c6:#47c6cf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--ln)}
+header b{font-size:17px;color:var(--ac)}header .sp{flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;border:0;background:none;color:var(--mu)}nav button.on{background:var(--acs);color:var(--ac);font-weight:600}
+main{max-width:1200px;margin:auto;padding:16px}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.p{background:var(--ac);color:var(--card);border-color:var(--ac)}
+input[type=number]{width:100px}input[type=range]{padding:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}@media(max-width:420px){.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;min-width:0;margin-bottom:12px}.grid>.card{margin:0}
+.k{color:var(--mu);font-size:12px}.v{font-size:22px;font-weight:700}
+h3{margin:0 0 10px;font-size:15px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}th{color:var(--mu);font-size:12px;font-weight:600}
+.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;margin:1px;border:1px solid currentColor}.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ac)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px}
+.note{color:var(--mu);font-size:12px}.banner{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mu);font-size:11px}
+textarea{width:100%;height:110px;font:12px monospace;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px}
+#toast{position:fixed;bottom:16px;right:16px;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:5;max-width:90%}
+
+body{background:linear-gradient(160deg,#fff7ed,#f0f9ff 45%,#fdf2f8) fixed}:root[data-theme=dark] body{background:linear-gradient(160deg,#151022,#0d1b1e 50%,#1d1220) fixed}
+header{background:linear-gradient(100deg,#6d28d9,#db2777,#f97316);color:#fff;border:0}header b{color:#fff;font-size:20px}header .k{color:#fff}
+nav{gap:8px}nav button{border-radius:20px;border:2px solid hsl(var(--h) 70% 60%);color:var(--tx);padding:6px 14px}
+nav button.on{background:hsl(var(--h) 70% 42%);color:#fff;border-color:transparent}
+.card{border-radius:18px;box-shadow:0 6px 18px #0000000f}section.card{border-top:5px solid var(--c4)}section.card:nth-of-type(3n+2){border-top-color:var(--c3)}section.card:nth-of-type(3n){border-top-color:var(--c6)}
+h3{font-size:17px}
+.grid>div.card{color:#fff;border:0;background:linear-gradient(135deg,#6d28d9,#4f46e5)}.grid>div.card .k{color:#fff}.grid>div.card .v span{color:#fff}
+.grid>div.card:nth-child(5n+2){background:linear-gradient(135deg,#047857,#0f766e)}.grid>div.card:nth-child(5n+3){background:linear-gradient(135deg,#c2410c,#b45309)}
+.grid>div.card:nth-child(5n+4){background:linear-gradient(135deg,#be185d,#9d174d)}.grid>div.card:nth-child(5n){background:linear-gradient(135deg,#0369a1,#1d4ed8)}
+button{border-radius:12px;transition:transform .1s}button:active{transform:scale(.95)}
+.pic{font-size:20px;vertical-align:-2px;margin-right:6px}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border:2px solid hsl(var(--h) 70% 60%);background:hsl(var(--h) 80% 60% / .14);border-radius:18px;text-align:center}
+.tile i{font-style:normal;font-size:40px}
+.todo{display:flex;gap:12px;align-items:center;border-radius:16px;padding:12px;margin:8px 0;background:hsl(var(--h) 80% 55% / .14);border-left:8px solid hsl(var(--h) 70% 50%)}
+.todo i{font-style:normal;font-size:34px}.todo div{flex:1}
+.big main{font-size:18px}.big main .k,.big main .note,.big main th{font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><b>StockWise AI</b><span id="store" class="k"></span><span class="sp"></span>
+<button id="lang">తెలుగు</button><button id="big" title="Bigger text">A+</button><input id="search" placeholder="Search product" aria-label="Search product"><button id="bell"></button><button id="theme">Light / Dark</button></header>
+<nav id="nav"></nav><main id="main">Loading...</main><div id="toast"></div>
+<script>
+"use strict";
+const DAY=864e5, iso=d=>new Date(d).toISOString().slice(0,10), num=s=>Date.parse(s+"T00:00:00Z");
+const NOW=new Date(), TODAY=iso(Date.UTC(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())), T=num(TODAY);
+const add=(s,n)=>iso(num(s)+n*DAY), diff=(a,b)=>Math.round((num(a)-num(b))/DAY);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+
+/* ---------- festivals (dates vary by region and moon sighting) ---------- */
+const FEST={Sankranti:["2024-01-15","2025-01-14","2026-01-14","2027-01-15"],Ugadi:["2024-04-09","2025-03-30","2026-03-19","2027-04-07"],
+Ramzan:["2024-04-11","2025-03-31","2026-03-21","2027-03-10"],"Vinayaka Chavithi":["2024-09-07","2025-08-27","2026-09-14","2027-09-04"],
+Dussehra:["2024-10-12","2025-10-02","2026-10-20","2027-10-09"],Diwali:["2024-10-31","2025-10-20","2026-11-08","2027-10-29"],
+Christmas:["2024-12-25","2025-12-25","2026-12-25","2027-12-25"],"New Year":["2024-01-01","2025-01-01","2026-01-01","2027-01-01"]};
+const FN=Object.keys(FEST);
+const flagsFor=date=>FN.map(f=>FEST[f].some(d=>{const g=diff(d,date);return g>=0&&g<=6})?1:0);
+
+/* ---------- sample data ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function poisson(m,r){if(m>40){const g=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(6.2832*r());return Math.max(0,Math.round(m+g*Math.sqrt(m)))}let L=Math.exp(-m),k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}
+/* name, category, cost, price, base/day, volume, lead, pack, shelf life (0 = long), festival lifts */
+const CAT=[["Rice 25kg","Grocery",800,1000,6,8,3,5,0,{Sankranti:1.3,Ugadi:.6,Diwali:.4}],["Jaggery 1kg","Grocery",48,65,9,1,4,20,0,{Sankranti:2.2,Ugadi:1,"Vinayaka Chavithi":1.2}],
+["Ghee 500ml","Dairy",290,360,7,1,5,12,0,{Sankranti:1.8,Diwali:1.5,Dussehra:.7}],["Cooking Oil 1L","Grocery",125,152,22,1.2,4,12,0,{Sankranti:.9,Diwali:.8}],
+["Toor Dal 1kg","Grocery",135,168,14,1,5,20,0,{Ugadi:.3}],["Wheat Flour 5kg","Grocery",210,255,9,4,4,10,0,{Ramzan:.4}],["Sugar 1kg","Grocery",40,48,25,1,3,25,0,{Diwali:.9,"Vinayaka Chavithi":.7}],
+["Milk 500ml","Dairy",27,32,90,.6,1,24,4,{}],["Curd 500g","Dairy",30,38,35,.6,1,24,6,{}],["Paneer 200g","Dairy",70,90,12,.3,2,12,10,{Dussehra:.5,"New Year":.4}],
+["Bread","Bakery",30,40,45,1.5,1,10,4,{}],["Fruit Cake","Bakery",120,175,4,1.2,3,6,30,{Christmas:3,"New Year":1.5}],
+["Potato Chips","Snacks",14,20,40,1,4,30,120,{"New Year":.8}],["Biscuits","Snacks",22,30,30,.5,4,24,180,{}],["Dry Fruits 250g","Snacks",210,290,5,.4,6,10,180,{Diwali:2.5,Ramzan:2,"New Year":.6}],
+["Soft Drink 1.25L","Beverages",55,70,18,1.6,3,12,150,{"New Year":1.2,Christmas:.6,Ramzan:.5}],["Tea Powder 500g","Beverages",190,240,8,1,5,12,0,{}],["Fruit Juice 1L","Beverages",80,110,10,1.3,4,12,90,{Ramzan:1.1}],
+["Soap","Personal care",28,38,20,.2,6,48,0,{}],["Shampoo 340ml","Personal care",180,260,4,.6,7,12,0,{}]];
+const OVER={"Shampoo 340ml":170,"Potato Chips":75,"Tea Powder 500g":65,"Fruit Cake":24};
+function baseData(){
+ const r=rng(7),start="2024-01-01",n=diff(TODAY,start),products=[],hist={};
+ CAT.forEach((c,i)=>{const[name,cat,cost,price,base,vol,lead,pack,shelf,lift]=c,id="P"+String(i+1).padStart(3,"0");
+  const amp=.05+r()*.2,ph=r()*6.28,el=1.2+r()*2,h={};let d=start,disc=0,left=0;
+  for(let k=0;k<n;k++){if(left)left--;else{disc=0;if(r()<.02){disc=[.05,.1,.15,.2][r()*4|0];left=6}}
+   const t=num(d),dow=new Date(t).getUTCDay(),f=flagsFor(d);let m=base*(1+amp*Math.sin(t/DAY/365.25*6.283+ph))*(dow===0||dow===6?1.25:1)*(1+.12*k/n)*Math.pow(1-disc,-el);
+   FN.forEach((x,j)=>{if(f[j]&&lift[x])m*=1+lift[x]});h[d]=[poisson(m,r),+(price*(1-disc)).toFixed(2)];d=add(d,1)}
+  hist[id]=h;const days=OVER[name]||(1+r()*(shelf&&shelf<15?2:12));
+  products.push({id,name,cat,cost,price,vol,lead,pack,shelf,supplier:["ABC Traders","Sri Lakshmi Agencies","Metro Distributors"][i%3],
+   stock:Math.round(base*days),onOrder:0,expiry:shelf?add(TODAY,name==="Fruit Cake"?14:Math.max(2,Math.round(shelf*.7))):""})});
+ return{products,hist};
+}
+
+/* ---------- state (saved in this browser) ---------- */
+const KEY="stockwise-v1";
+const DEF={settings:{store:"My Supermarket",theme:"light",cur:"₹",horizon:14,remind:12,period:"30"},
+ A:{budget:250000,capacity:9000,service:95,delay:0,review:7,demand:100},products:null,extra:{},daily:{},events:[],imported:{}};
+let S=structuredClone(DEF),BASE=baseData();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s,settings:{...DEF.settings,...s.settings},A:{...DEF.A,...s.A}}}catch(e){}
+if(!S.products)S.products=structuredClone(BASE.products);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Could not save in this browser")}cache={}};
+let cache={};
+const money=v=>S.settings.cur+Math.round(v).toLocaleString("en-IN");
+function history(id){return cache["h"+id]??=Object.entries({...BASE.hist[id],...S.imported[id],...S.extra[id]}).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,v])=>({d,u:v[0],p:v[1]}))}
+
+/* ---------- forecasting: ridge regression on log sales ---------- */
+const HOLD=60;
+function features(date,price,base,origin){const t=num(date),dow=new Date(t).getUTCDay(),x=[1,(t-num(origin))/DAY/365.25,Math.log(price/base)];
+ for(let i=1;i<7;i++)x.push(dow===i?1:0);
+ const doy=(t-Date.UTC(new Date(t).getUTCFullYear(),0,1))/DAY;for(let k=1;k<=2;k++){const a=6.28318*k*doy/365.25;x.push(Math.sin(a),Math.cos(a))}
+ return x.concat(flagsFor(date))}
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+ const w=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*w[c];w[i]=s/A[i][i]}return w}
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+function fit(rows,base){
+ if(rows.length<28){const m=rows.reduce((s,r)=>s+r.u,0)/(rows.length||1);return{short:true,el:0,pred:()=>m}}
+ const origin=rows[0].d,X=rows.map(r=>features(r.d,r.p,base,origin)),y=rows.map(r=>Math.log1p(r.u)),n=X[0].length;
+ const A=Array.from({length:n},()=>Array(n).fill(0)),b=Array(n).fill(0);
+ X.forEach((x,k)=>{for(let i=0;i<n;i++){if(!x[i])continue;b[i]+=x[i]*y[k];for(let j=0;j<n;j++)A[i][j]+=x[i]*x[j]}});
+ for(let i=0;i<n;i++)A[i][i]+=i?1:1e-6;
+ const w=solve(A,b),smear=X.reduce((s,x,k)=>s+Math.exp(y[k]-dot(x,w)),0)/X.length;
+ const priced=rows.filter(r=>r.p<base*.99).length>=14;
+ return{el:priced?Math.min(0,w[2]):null,pred:(d,p=base)=>Math.max(0,Math.exp(dot(features(d,p,base,origin),w))*smear-1)}}
+function model(p){return cache["m"+p.id]??=(()=>{
+ const rows=history(p.id),m=fit(rows,p.price);
+ let err=null,sigma;
+ if(rows.length>HOLD+60){const tr=rows.slice(0,-HOLD),te=rows.slice(-HOLD),mt=fit(tr,p.price),pr=te.map(r=>mt.pred(r.d,r.p)),wk=tr.slice(-7);
+  let ae=0,se=0,ape=0,nz=0,sum=0,nae=0;te.forEach((r,i)=>{const e=r.u-pr[i];ae+=Math.abs(e);se+=e*e;sum+=r.u;nae+=Math.abs(r.u-wk[i%7].u);if(r.u){ape+=Math.abs(e)/r.u;nz++}});
+  err={mape:100*ape/(nz||1),wape:100*ae/(sum||1),rmse:Math.sqrt(se/HOLD),base:100*nae/(sum||1),dates:te.map(r=>r.d),act:te.map(r=>r.u),pred:pr};
+  const mean=te.reduce((s,r,i)=>s+r.u-pr[i],0)/HOLD;sigma=Math.sqrt(te.reduce((s,r,i)=>s+(r.u-pr[i]-mean)**2,0)/(HOLD-1))}
+ else{const mu=rows.reduce((s,r)=>s+r.u,0)/(rows.length||1);sigma=Math.max(Math.sqrt(mu),mu*.4)}
+ const last=rows.length?rows[rows.length-1].d:null;
+ const why=rows.length<60?"less than 60 days of data":diff(TODAY,last)>3?"no entry for "+(diff(TODAY,last)-1)+" days":"";
+ return{...m,err,sigma:Math.max(sigma,.5),last,why}})()}
+/* demand for the next n days, starting today */
+function demand(p,n,mult=1,price){const m=model(p),out=[];for(let i=0;i<n;i++){const d=add(TODAY,i);let v=m.pred(d,price??p.price);
+ S.events.forEach(e=>{const g=diff(e.date,d);if(g>=0&&g<=6&&(e.cat==="All"||e.cat===p.cat))v*=1+e.lift/100});out.push(v*mult)}return out}
+const sum=a=>a.reduce((s,v)=>s+v,0);
+
+/* ---------- reorder optimiser ---------- */
+function cdf(z){const t=1/(1+.2316419*Math.abs(z)),q=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q}
+function ppf(p){let a=-5,b=5;for(let i=0;i<40;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return a}
+function plan(o={}){
+ const A={...S.A,...o},z=ppf(A.service/100),mult=A.demand/100;
+ const rows=S.products.map(p=>{const m=model(p),L=Math.max(1,p.lead+A.delay),P=L+(p.shelf?Math.min(A.review,Math.max(1,p.shelf-1)):A.review),d=demand(p,P,mult),muL=sum(d.slice(0,L)),muP=sum(d);
+  const sdL=m.sigma*mult*Math.sqrt(L)||.5,sdP=m.sigma*mult*Math.sqrt(P)||.5,pos=p.stock+p.onOrder,safety=z*sdP;
+  let need=Math.max(0,muP+safety-pos),capped=false;
+  if(p.shelf){const max=Math.max(0,sum(demand(p,Math.min(p.shelf+L,120),mult))-pos);if(max<need){need=max;capped=true}}
+  return{p,L,P,muL,muP,sdL,sdP,pos,safety,capped,packs:Math.ceil(need/p.pack),q:0,daily:muP/P}});
+ const used=sum(rows.map(r=>Math.max(0,r.pos-r.muL)*r.p.vol)),free=Math.max(0,A.capacity-used),cand=[];
+ rows.forEach(r=>{const p=r.p,margin=p.price-p.cost,hold=p.cost*.25*r.P/365;
+  for(let k=0;k<r.packs;k++){const mid=r.pos+(k+.5)*p.pack,ps=1-cdf((mid-r.muP)/r.sdP);
+   let v=p.pack*(ps*margin-(1-ps)*hold);if(mid<r.muP+r.safety)v+=p.pack*(A.service/100-.5)*.05*margin;
+   const c=p.pack*p.cost,s=p.pack*p.vol;if(v>0)cand.push({r,c,s,score:v/(c/(A.budget||1)+s/(free||1))})}});
+ cand.sort((a,b)=>b.score-a.score);let money_=A.budget,space=free;
+ cand.forEach(x=>{if(x.c<=money_&&x.s<=space){money_-=x.c;space-=x.s;x.r.q+=x.r.p.pack}});
+ rows.forEach(r=>{const p=r.p,k=(r.pos+r.q-r.muP)/r.sdP;
+  r.before=1-cdf((r.pos-r.muL)/r.sdL);r.after=1-cdf(k);r.cover=(r.pos+r.q)/Math.max(r.daily,.01);
+  r.lost=Math.max(0,r.sdP*.3989423*Math.exp(-k*k/2)-(r.pos+r.q-r.muP)*(1-cdf(k)))*(p.price-p.cost);
+  r.flags=[];if(r.before>.2)r.flags.push(["Stockout before delivery","bad"]);if(r.after>1-A.service/100+.02)r.flags.push(["Below service level","warn"]);
+  if(r.cover>45)r.flags.push(["Overstock","warn"])});
+ return{rows,A,spend:sum(rows.map(r=>r.q*r.p.cost)),used:used+sum(rows.map(r=>r.q*r.p.vol)),existing:used,lost:sum(rows.map(r=>r.lost)),
+  risk:rows.filter(r=>r.after>1-A.service/100+.02).length,over:rows.filter(r=>r.cover>45).length}}
+const current=()=>cache.plan??=plan();
+
+/* ---------- alerts ---------- */
+const doneToday=p=>!!S.daily[TODAY]?.[p.id];
+function status(){const n=S.products.filter(doneToday).length;return n===0?["Pending","bad"]:n<S.products.length?["Partially updated","warn"]:["Completed","ok"]}
+function slow(){return S.products.map(p=>{const h=history(p.id),a=sum(h.slice(-14).map(r=>r.u))/14,b=sum(h.slice(-70,-14).map(r=>r.u))/56;return{p,change:b?100*(a/b-1):0}}).filter(x=>x.change<-20)}
+function upcoming(){const out=FN.map(f=>{const next=FEST[f].find(d=>d>=TODAY);return next&&{name:f,date:next,prev:FEST[f].filter(d=>d<TODAY).pop()}}).filter(Boolean);
+ S.events.filter(e=>e.date>=TODAY).forEach(e=>out.push({name:e.name,date:e.date,event:e}));return out.sort((a,b)=>a.date<b.date?-1:1)}
+function uplift(p,date){const h=history(p.id),win=h.filter(r=>{const g=diff(date,r.d);return g>=0&&g<=6}),pre=h.filter(r=>{const g=diff(date,r.d);return g>6&&g<=34});
+ if(!win.length||!pre.length)return null;const w=sum(win.map(r=>r.u))/win.length,n=sum(pre.map(r=>r.u))/pre.length;return{w:sum(win.map(r=>r.u)),n,pct:n?100*(w/n-1):0}}
+function alerts(){const a=[],P=current(),pend=S.products.filter(p=>!doneToday(p));
+ if(pend.length)a.push(["Daily update","warn",pend.length+" products not updated today: "+pend.slice(0,3).map(p=>p.name).join(", ")+(pend.length>3?"...":"")]);
+ P.rows.forEach(r=>{if(r.before>.2)a.push(["Low stock","bad",`${r.p.name}: ${Math.round(r.pos)} units, ${Math.round(r.muL)} expected to sell before delivery`]);
+  if(r.q)a.push(["Reorder","ok",`${r.p.name}: order ${r.q} units from ${r.p.supplier}`]);if(r.cover>45)a.push(["Overstock","warn",`${r.p.name}: ${Math.round(r.cover)} days of stock`])});
+ S.products.forEach(p=>{if(p.expiry){const g=diff(p.expiry,TODAY);if(g<=7&&p.stock>0)a.push(["Expiry","bad",`${p.name}: ${g<0?"expired":g+" days left"}`])}});
+ upcoming().forEach(f=>{const g=diff(f.date,TODAY);if(g<=S.settings.remind+6)a.push(["Festival","ok",`${f.name} in ${g} days (${f.date}). Plan purchases now.`])});
+ slow().forEach(x=>a.push(["Sales drop","warn",`${x.p.name}: down ${Math.round(-x.change)}% over the last 14 days`]));
+ const order={bad:0,warn:1,ok:2};return a.sort((x,y)=>order[x[1]]-order[y[1]])}
+
+/* ---------- charts ---------- */
+function line(series,labels){const W=640,H=220,all=series.flatMap(s=>s.v.filter(v=>v!=null)),max=Math.max(1,...all)*1.08,n=labels.length;
+ const x=i=>46+i*(W-56)/Math.max(1,n-1),y=v=>H-24-v/max*(H-36);let o=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(let i=0;i<=4;i++){const v=max*i/4;o+=`<line x1="46" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="40" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`}
+ [0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{if(n>0)o+=`<text x="${x(i)}" y="${H-6}" text-anchor="${["start","middle","end"][k]}">${labels[i]}</text>`});
+ series.forEach(s=>{let d="",pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+x(i)+" "+y(v);pen=true});o+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':""}/>`;
+  if(n<3)s.v.forEach((v,i)=>{if(v!=null)o+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.c}"/>`})});
+ return o+"</svg><div class=note>"+series.map(s=>`<span style="color:${s.c}">● ${s.n}</span>`).join(" &nbsp; ")+"</div>"}
+const short=v=>v>=1e5?(v/1e5).toFixed(1)+"L":v>=1e3?(v/1e3).toFixed(1)+"k":Math.round(v);
+function bars(vals,labels){const W=640,H=220,max=Math.max(1,...vals),w=(W-56)/(vals.length||1);let o=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(let i=0;i<=4;i++){const y=H-24-i/4*(H-36);o+=`<line x1="46" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--ln)"/><text x="40" y="${y+4}" text-anchor="end">${short(max*i/4)}</text>`}
+ vals.forEach((v,i)=>{const h=v/max*(H-36);o+=`<rect x="${46+i*w+w*.15}" y="${H-24-h}" width="${w*.7}" height="${h}" fill="var(--ac)" rx="2"><title>${labels[i]}: ${money(v)}</title></rect>`;
+  if(vals.length<=10||i%Math.ceil(vals.length/6)===0)o+=`<text x="${46+i*w+w/2}" y="${H-6}" text-anchor="middle">${labels[i]}</text>`});return o+"</svg>"}
+function pie(parts){const tot=sum(parts.map(p=>p[1]))||1,C=["var(--ac)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];let off=25,o='<svg viewBox="0 0 420 180">';
+ parts.forEach((p,i)=>{const s=100*p[1]/tot;o+=`<circle cx="90" cy="90" r="60" fill="none" stroke="${C[i%6]}" stroke-width="34" pathLength="100" stroke-dasharray="${s} ${100-s}" stroke-dashoffset="${off}"/><rect x="190" y="${22+i*24}" width="10" height="10" fill="${C[i%6]}"/><text x="208" y="${31+i*24}">${esc(p[0])}: ${s.toFixed(1)}%</text>`;off-=s});return o+"</svg>"}
+
+/* ---------- page helpers ---------- */
+const card=(t,b)=>`<section class=card><h3>${t}</h3>${b}</section>`;
+const stat=(k,v,s="")=>`<div class=card><div class=k>${k}</div><div class=v>${v}</div><div class=k>${s}</div></div>`;
+const table=(h,rows)=>rows.length?`<div class=scroll><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`:"<div class=note>Nothing to show.</div>";
+const tag=(t,c)=>`<span class="tag ${c}">${t}</span>`;
+const opt=(v,t,sel)=>`<option value="${esc(v)}" ${String(v)===String(sel)?"selected":""}>${esc(t)}</option>`;
+const found=()=>{const q=$("#search").value.trim().toLowerCase();return S.products.filter(p=>!q||(p.name+" "+p.cat+" "+p.id).toLowerCase().includes(q))};
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._);t._=setTimeout(()=>t.style.display="none",3500)}
+let ui={page:"Home",sku:"P001",from:"",to:"",disc:10,only:false,view:"daily"};
+
+/* sales totals between two dates */
+function sales(from,to){const days={},cats={},prod={};for(let d=from;d<=to;d=add(d,1))days[d]={rev:0,cogs:0,n:0};
+ S.products.forEach(p=>history(p.id).forEach(r=>{const x=days[r.d];if(!x)return;const rev=r.u*r.p;x.rev+=rev;x.cogs+=r.u*p.cost;x.n++;cats[p.cat]=(cats[p.cat]||0)+rev;
+  const q=prod[p.name]??={u:0,rev:0};q.u+=r.u;q.rev+=rev}));
+ const l=Object.keys(days);return{l,days,cats,prod,rev:sum(l.map(d=>days[d].rev)),cogs:sum(l.map(d=>days[d].cogs))}}
+/* charts skip days with no data instead of showing zero sales */
+const seriesRev=s=>s.l.map(d=>s.days[d].n?s.days[d].rev:null);
+
+/* ---------- pages ---------- */
+const PAGES={
+Dashboard(){const P=current(),st=status(),y=add(TODAY,-1),span={daily:[14,1],weekly:[56,7],monthly:[180,30]}[ui.view],[n,g]=span;
+ const chunk=(end)=>{const s=sales(add(end,1-n),end),v=seriesRev(s);const out=[],lab=[];for(let i=0;i<n;i+=g){const a=v.slice(i,i+g).filter(x=>x!=null);out.push(a.length?sum(a):null);lab.push(s.l[Math.min(n-1,i+g-1)].slice(5))}return[out,lab]};
+ const[cur,lab]=chunk(y),[prev]=chunk(add(y,-n)),todayRev=sales(TODAY,TODAY).rev,al=alerts().filter(a=>a[0]!=="Reorder").slice(0,7);
+ const low=P.rows.filter(r=>r.before>.2),ex=P.rows.filter(r=>r.cover>45),sl=slow(),exp=S.products.filter(p=>p.expiry&&diff(p.expiry,TODAY)<=14&&p.stock>0);
+ const list=a=>a.length?a.map(n=>nm(S.products.find(p=>p.name===n)||{name:n})).join(", "):"<span class=note>None</span>";
+ return (st[0]!=="Completed"?`<div class=banner><b>Today's inventory update is ${st[0].toLowerCase()}.</b> <button data-go="Inventory">Update now</button></div>`:"")+
+ `<div class=grid>${stat("Total products",S.products.length)}${stat("Today's revenue",money(todayRev),"from today's entries")}${stat("Low stock",low.length,"may run out before delivery")}${stat("Excess stock",ex.length,"over 45 days of cover")}${stat("Daily update",`<span class=${st[1]}>${st[0]}</span>`)}</div>
+ <div class="grid two">${card("Sales overview",`<div class=row><select id=view>${["daily","weekly","monthly"].map(v=>opt(v,v[0].toUpperCase()+v.slice(1),ui.view)).join("")}</select></div>`+line([{n:"This period",v:cur,c:"var(--ac)"},{n:"Previous period",v:prev,c:"var(--mu)",dash:1}],lab))}
+ ${card("Today's insights",al.map(a=>`<div style="margin:6px 0">${tag(a[0],a[1])} ${esc(a[2])}</div>`).join("")||"<div class=note>No alerts.</div>")}</div>
+ ${card("Stock overview",table(["Status","Products"],[["Running out",list(low.map(r=>r.p.name))],["Excess stock",list(ex.map(r=>r.p.name))],["Selling slowly",list(sl.map(x=>x.p.name))],["Reorder now",list(P.rows.filter(r=>r.q).map(r=>r.p.name))],["Expiring within 14 days",list(exp.map(p=>p.name))]].map(r=>[r[0],`<div style="white-space:normal">${r[1]}</div>`])))}`},
+
+Inventory(){const pr=found();return card("Daily stock update for "+TODAY,
+ `<div class=note>Closing = opening + received + returns - sold - damaged. Fill "Sold" for each product you checked. Saving again replaces today's entry.</div>`+
+ table(["Product","Opening","Received","Sold","Returns","Damaged","Closing","Status"],pr.map(p=>{const e=S.daily[TODAY]?.[p.id],v=k=>e?e[k]:"";const f=(k)=>`<input type=number min=0 step=1 data-d="${p.id}" data-k="${k}" value="${v(k)}" style="width:76px" aria-label="${k} ${esc(p.name)}">`;
+  return[nm(p),e?e.open:p.stock,f("received"),f("sold"),f("returns"),f("damaged"),p.stock,doneToday(p)?tag("Updated","ok"):tag("Pending","warn")]}))+
+ `<p><button class=p id=saveDaily>Save today's update</button></p>`)+
+ card("Products",table(["ID","Product","Category","Stock","On order","Cost","Price","Lead days","Expiry","Supplier",""],pr.map(p=>[p.id,nm(p),esc(p.cat),p.stock,p.onOrder,money(p.cost),money(p.price),p.lead,p.expiry||"-",esc(p.supplier),
+  `<button data-recv="${p.id}" ${p.onOrder?"":"disabled"}>Order arrived</button>`])))+
+ card("Add new product",`<form id=addForm class=row>${[["name","Product name","text"],["cat","Category","text"],["cost","Purchase cost","number"],["price","Selling price","number"],["stock","Opening stock","number"],["supplier","Supplier","text"],["lead","Lead time (days)","number"],["pack","Pack size","number"],["vol","Storage units each","number"],["expiry","Expiry date","date"]].map(([k,l,t])=>`<label>${l}<input name=${k} type=${t} ${t==="number"?'min=0 step=any':""} ${k==="expiry"?"":"required"}></label>`).join("")}<button class=p>Add product</button></form><div class=note>New products get low-confidence forecasts until there are 60 days of sales.</div>`)+
+ card("Import past sales",`<div class=note>Paste CSV lines: date,product_id,units,price (example: ${add(TODAY,-1)},P001,7,1000)</div><textarea id=csv></textarea><p><button id=import>Import</button></p>`)},
+
+"Sales Analytics"(){const y=add(TODAY,-1),per=S.settings.period;let from,to=y;
+ if(per==="today")from=to=TODAY;else if(per==="month"){from=TODAY.slice(0,8)+"01";to=TODAY}else if(per==="custom"){from=ui.from||add(y,-29);to=ui.to||y}else from=add(y,1-+per);
+ if(from>to)[from,to]=[to,from];if(diff(to,from)>400)from=add(to,-400);
+ const s=sales(from,to),pr=Object.entries(s.prod).sort((a,b)=>b[1].u-a[1].u),g=s.rev-s.cogs,n=s.l.length,pv=sales(add(from,-n),add(from,-1));
+ const rows=a=>table(["Product","Units","Revenue"],a.map(([k,v])=>[nm(S.products.find(p=>p.name===k)||{name:k}),v.u,money(v.rev)]));
+ return `<div class=row><label>Period<select id=period>${[["today","Today"],["7","Last 7 days"],["30","Last 30 days"],["month","This month"],["custom","Custom range"]].map(([v,t])=>opt(v,t,per)).join("")}</select></label>${per==="custom"?`<label>From<input type=date id=from value=${from} max=${TODAY}></label><label>To<input type=date id=to value=${to} max=${TODAY}></label>`:""}</div>
+ <div class=grid>${stat("Revenue",money(s.rev),pv.rev?((s.rev/pv.rev-1)*100).toFixed(1)+"% vs previous period":"")}${stat("Cost of goods sold",money(s.cogs))}${stat("Gross profit",money(g))}${stat("Gross margin",s.rev?(100*g/s.rev).toFixed(1)+"%":"-")}</div>
+ <div class="grid two">${card("Sales by category",pie(Object.entries(s.cats).sort((a,b)=>b[1]-a[1])))}${card("Daily revenue",bars(s.l.map(d=>s.days[d].rev),s.l.map(d=>d.slice(5))))}</div>
+ ${card("Sales trend",line([{n:"Revenue",v:seriesRev(s),c:"var(--ac)"},{n:"Gross profit",v:s.l.map(d=>s.days[d].n?s.days[d].rev-s.days[d].cogs:null),c:"var(--c2)"}],s.l.map(d=>d.slice(5))))}
+ <div class="grid two">${card("Top 5 (fast moving)",rows(pr.slice(0,5)))}${card("Bottom 5 (slow moving)",rows(pr.slice(-5).reverse()))}</div>`},
+
+"Demand Forecast"(){const p=S.products.find(x=>x.id===ui.sku)||S.products[0],m=model(p),h=S.settings.horizon,hist=history(p.id).filter(r=>diff(TODAY,r.d)<=60),f=demand(p,h,S.A.demand/100);
+ const lab=hist.map(r=>r.d.slice(5)).concat(f.map((_,i)=>add(TODAY,i).slice(5)));
+ const E=S.products.map(x=>model(x).err).filter(Boolean),avg=k=>E.length?(sum(E.map(e=>e[k]))/E.length).toFixed(1)+"%":"-";
+ return `<div class=row><label>Product<select id=sku>${S.products.map(x=>opt(x.id,x.name,p.id)).join("")}</select></label><label>Forecast days<select id=horizon>${[7,14,30,60].map(v=>opt(v,v,h)).join("")}</select></label></div>`+
+ (m.why?`<div class=banner>This forecast may be unreliable: ${m.why}.</div>`:"")+
+ card(`${esc(p.name)}: next ${h} days = ${Math.round(sum(f))} units`,line([{n:"Actual",v:hist.map(r=>r.u).concat(f.map(()=>null)),c:"var(--mu)"},{n:"Forecast",v:hist.map(()=>null).concat(f),c:"var(--ac)"}],lab))+
+ card("Next 7 days, all products",table(["Product","Current stock","Predicted 7-day demand","Status"],found().map(x=>{const d=Math.round(sum(demand(x,7,S.A.demand/100)));return[nm(x),x.stock,d,x.stock<d?tag("May run out","bad"):tag("Covered","ok")]})))+
+ `<div class=grid>${stat("Average error (WAPE)",avg("wape"),"last "+HOLD+" days, hidden from training")}${stat("Average MAPE",avg("mape"))}${stat("Baseline WAPE",avg("base"),"just repeating last week")}</div>`+
+ (m.err?card(`Accuracy check: ${esc(p.name)} (RMSE ${m.err.rmse.toFixed(1)} units, MAPE ${m.err.mape.toFixed(1)}%)`,line([{n:"Actual",v:m.err.act,c:"var(--mu)"},{n:"Predicted",v:m.err.pred,c:"var(--ac)"}],m.err.dates.map(d=>d.slice(5)))):"")},
+
+"Reorder Planner"(){const P=current(),A=S.A;
+ const sl=(k,l,min,max,step,sfx)=>`<label>${l}: <b>${A[k]}${sfx}</b><input type=range data-a=${k} min=${min} max=${max} step=${step} value=${A[k]}></label>`;
+ const sc=[["Current settings",{}],["Demand +20%",{demand:A.demand+20}],["Supplier 7 days late",{delay:A.delay+7}],["Budget -30%",{budget:A.budget*.7}],["Storage -15%",{capacity:A.capacity*.85}],["Service level 99%",{service:99}]].map(([n,o])=>[n,plan(o)]);
+ const rows=P.rows.filter(r=>found().includes(r.p)&&(!ui.only||r.flags.length));
+ return card("Assumptions",`<div class=row><label>Budget (${S.settings.cur})<input type=number data-a=budget min=0 step=10000 value=${A.budget}></label><label>Storage capacity (units)<input type=number data-a=capacity min=0 step=500 value=${A.capacity}></label>${sl("service","Service level",80,99,1,"%")}${sl("delay","Supplier delay",0,14,1," days")}${sl("review","Days between orders",1,30,1,"")}${sl("demand","Demand",50,180,5,"%")}</div>`)+
+ (P.existing>A.capacity?`<div class=banner>Current stock alone is over storage capacity, so nothing can be ordered.</div>`:"")+
+ `<div class=grid>${stat("Order spend",money(P.spend),money(A.budget-P.spend)+" left")}${stat("Storage at delivery",Math.round(P.used).toLocaleString(),"of "+A.capacity.toLocaleString())}${stat("Expected lost margin",money(P.lost))}${stat("Below service level",P.risk)}${stat("Overstocked",P.over)}</div>`+
+ card("Recommended orders",`<div class=row><label style="flex-direction:row"><input type=checkbox id=only ${ui.only?"checked":""}> Flagged only</label><button class=p id=place>Place these orders</button><button id=copy>Copy as CSV</button></div>`+
+  table(["Product","Stock + on order","Lead days","Demand (lead + review)","Safety stock","Order","Cost","Stockout risk before delivery","After order","Flags"],rows.map(r=>[nm(r.p),Math.round(r.pos),r.L,Math.round(r.muP),Math.ceil(r.safety),`<b>${r.q}</b>${r.capped?" (limited by shelf life)":""}`,money(r.q*r.p.cost),(100*r.before).toFixed(0)+"%",(100*r.after).toFixed(0)+"%",r.flags.map(f=>tag(...f)).join("")||tag("OK","ok")])))+
+ card("Scenario comparison",table(["Scenario","Spend","Storage","Expected lost margin","Below service level","Overstocked"],sc.map(([n,x])=>[n,money(x.spend),Math.round(x.used).toLocaleString(),money(x.lost),x.risk,x.over])))},
+
+"Smart Pricing"(){const P=current(),p=S.products.find(x=>x.id===ui.sku)||S.products[0];
+ const sim=(p,d)=>{const m=model(p),price=p.price*(1-d/100),life=p.expiry?Math.max(0,Math.min(14,diff(p.expiry,TODAY))):14;
+  const base=sum(demand(p,life)),units=Math.min(p.stock,base*Math.pow(1-d/100,m.el??0)),left=p.stock-units;
+  const dies=p.expiry&&diff(p.expiry,TODAY)<=14;return{price,units,profit:units*(price-p.cost)-left*(dies?p.cost:p.cost*.25*30/365)}};
+ const cand=P.rows.filter(r=>r.cover>45||(r.p.expiry&&diff(r.p.expiry,TODAY)<=14&&r.p.stock>sum(demand(r.p,Math.max(0,diff(r.p.expiry,TODAY))))));
+ const recs=cand.map(({p})=>{const el=model(p).el;if(el==null)return[nm(p),p.stock,"-","-","-","-","Not enough discount history to estimate response"];
+  let best=0,b=sim(p,0);for(let d=5;d<=30;d+=5){const s=sim(p,d);if(p.price*(1-d/100)>=p.cost*1.03&&s.profit>b.profit){b=s;best=d}}
+  const z=sim(p,0);let c=0;for(let d=5;d<=20;d+=5)if(p.price*(1-d/100)>=p.cost*1.05)c=d;const cs=sim(p,c);
+  const clear=c?`${c}% off: ${Math.round(cs.units)} sold instead of ${Math.round(z.units)}, profit ${cs.profit>=z.profit?"+":"-"}${money(Math.abs(cs.profit-z.profit))}`:"No safe discount";
+  return[nm(p),p.stock,best+"%",money(b.price),money(b.profit-z.profit),clear,best?`Sells about ${Math.round(b.units)} instead of ${Math.round(z.units)} in the period`:"A discount would not add profit. Reorder less or return to supplier."]});
+ const s=sim(p,ui.disc),m=model(p),unit=s.price-p.cost;
+ return card("Recommended discounts for excess or expiring stock",table(["Product","Stock","Most profitable discount","New price","Extra profit","Clear-stock option (14 days)","Why"],recs))+
+ card("What-if discount simulator",`<div class=row><label>Product<select id=sku>${S.products.map(x=>opt(x.id,x.name,p.id)).join("")}</select></label><label>Discount: <b>${ui.disc}%</b><input type=range id=disc min=0 max=40 step=1 value=${ui.disc}></label></div>
+ <div class=grid>${stat("Selling price",money(s.price))}${stat("Purchase cost",money(p.cost))}${stat("Gross profit per unit",money(unit))}${stat("Estimated 14-day sales",m.el==null?"-":Math.round(s.units))}</div>`+
+ (unit<0?`<div class=banner>Loss warning: this price is below purchase cost.</div>`:"")+
+ `<div class=note>Price response (elasticity) learned from past discounts: ${m.el==null?"not enough data":(-m.el).toFixed(1)}. Gross profit only, before overheads and taxes.</div>`)},
+
+"Festival Calendar"(){const up=upcoming(),sel=up.find(f=>f.name===ui.fest)||up[0];
+ let body="";if(sel){const g=diff(sel.date,TODAY),r=S.products.map(p=>{const last=sel.prev&&uplift(p,sel.prev);const n=sum(history(p.id).slice(-28).map(x=>x.u))/28;
+   let fc=null;if(g<=200){const d=demand(p,g+1);fc=sum(d.slice(Math.max(0,g-6)))}return{p,last,n,fc}}).filter(x=>sel.event?(sel.event.cat==="All"||sel.event.cat===x.p.cat):x.last&&x.last.pct>20).sort((a,b)=>(b.last?.pct||0)-(a.last?.pct||0));
+  body=card(`🪔 ${esc(sel.name)} on ${sel.date} (in ${g} days)`,(sel.prev?`<div class=note>Last time: ${sel.prev}. Matched by festival, not by calendar date.</div>`:`<div class=note>Your event: +${sel.event.lift}% demand in the 7 days up to it.</div>`)+
+   table(["Product","Sold in last festival week","Uplift then","Forecast this festival week","Current stock","Action"],r.map(x=>[nm(x.p),x.last?x.last.w:"-",x.last?"+"+x.last.pct.toFixed(0)+"%":"-",x.fc==null?"-":Math.round(x.fc),x.p.stock,x.fc>x.p.stock?tag(diff(add(sel.date,-6-x.p.lead),TODAY)>0?"Order before "+add(sel.date,-6-x.p.lead):"Order now","warn"):tag("Stock OK","ok")])))}
+ return card("Upcoming festivals and events",table(["Occasion","Date","Days away",""],up.map(f=>[esc(f.name),f.date,diff(f.date,TODAY),`<button data-fest="${esc(f.name)}">View</button>`+(f.event?` <button data-del="${S.events.indexOf(f.event)}">Remove</button>`:"")]))+
+  `<div class=note>Dates are for guidance. Lunar festivals can differ by region and moon sighting, so confirm locally.</div>`)+body+
+ card("Add a local event",`<form id=evForm class=row><label>Name<input name=name required></label><label>Date<input type=date name=date min=${TODAY} required></label><label>Category<select name=cat>${["All",...new Set(S.products.map(p=>p.cat))].map(c=>opt(c,c)).join("")}</select></label><label>Expected demand increase %<input type=number name=lift min=0 max=300 value=30></label><button class=p>Add event</button></form>`)},
+
+Notifications(){return card("Notification centre",table(["Type","Message"],alerts().map(a=>[tag(a[0],a[1]),`<div style="white-space:normal">${esc(a[2])}</div>`])))},
+
+Settings(){const s=S.settings;return card("Store settings",`<div class=row><label>Store name<input data-s=store value="${esc(s.store)}"></label><label>Currency symbol<input data-s=cur value="${esc(s.cur)}" style="width:70px"></label><label>Default forecast days<select data-s=horizon>${[7,14,30,60].map(v=>opt(v,v,s.horizon)).join("")}</select></label><label>Festival reminder (days before)<input type=number min=1 max=60 data-s=remind value=${s.remind}></label></div>`)+
+ card("Data",`<div class=note>Sample data is made up. Your changes are saved only in this browser.</div><p><button id=reset>${ui.sure?"Click again to erase all changes":"Reset to sample data"}</button></p>`)}
+};
+
+
+/* ---------- pictures, language, voice ---------- */
+const PIC={"Rice":"🍚","Jaggery":"🟤","Ghee":"🧈","Oil":"🛢️","Dal":"🫘","Flour":"🌾","Sugar":"🧂","Milk":"🥛","Curd":"🥣","Paneer":"🧀","Bread":"🍞","Cake":"🍰","Chips":"🍟","Biscuit":"🍪","Fruits":"🥜","Drink":"🥤","Tea":"🍵","Juice":"🧃","Soap":"🧼","Shampoo":"🧴"};
+const CPIC={Grocery:"🛒",Dairy:"🥛",Bakery:"🍞",Snacks:"🍪",Beverages:"🥤","Personal care":"🧴"};
+const pic=p=>{const k=Object.keys(PIC).find(k=>p.name.includes(k));return k?PIC[k]:CPIC[p.cat]||"📦"};
+const nm=p=>`<span class=pic aria-hidden=true>${pic(p)}</span>${esc(p.name)}`;
+const TE={Home:"హోమ్",Billing:"బిల్లింగ్","Supplier Orders":"సరఫరాదారు ఆర్డర్లు",Dashboard:"డాష్‌బోర్డ్",Inventory:"సరుకు నిల్వ","Sales Analytics":"అమ్మకాల చార్టులు","Demand Forecast":"డిమాండ్ అంచనా","Reorder Planner":"ఆర్డర్ ప్లాన్","Smart Pricing":"డిస్కౌంట్లు","Festival Calendar":"పండుగలు",Notifications:"అలర్ట్‌లు",Settings:"సెట్టింగ్స్",Help:"సహాయం"};
+const NPIC={Home:"🏠",Billing:"🧾","Supplier Orders":"🚚",Dashboard:"📊",Inventory:"📦","Sales Analytics":"📈","Demand Forecast":"🔮","Reorder Planner":"🛒","Smart Pricing":"🏷️","Festival Calendar":"🪔",Notifications:"🔔",Settings:"⚙️",Help:"❓"};
+const te=()=>S.settings.lang==="te";
+const L=(en,t)=>te()?t:en;
+function speak(text){if(!window.speechSynthesis)return toast("Voice is not available in this browser");speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang=te()?"te-IN":"en-IN";
+ if(te()&&!speechSynthesis.getVoices().some(v=>v.lang.startsWith("te")))toast("ఈ పరికరంలో తెలుగు వాయిస్ లేకపోవచ్చు");speechSynthesis.speak(u)}
+const SHOP=`<svg viewBox="0 0 320 170" role="img" aria-label="Shop illustration" style="max-width:340px"><rect x="20" y="40" width="280" height="122" rx="10" fill="#fef3c7"/>
+${[0,1,2,3,4,5,6].map(i=>`<path d="M${20+i*40} 20h40v34a20 16 0 0 1-40 0z" fill="${i%2?"#fff":"#ef4444"}"/>`).join("")}
+${[92,128].map((y,r)=>`<rect x="36" y="${y+24}" width="160" height="5" fill="#92400e"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${42+i*26}" y="${y+(i+r)%3*4}" width="18" height="${24-(i+r)%3*4}" rx="4" fill="${["#22c55e","#3b82f6","#a855f7","#f97316","#ec4899","#14b8a6"][(i+r*2)%6]}"/>`).join("")).join("")}
+<rect x="220" y="82" width="62" height="80" rx="6" fill="#0ea5e9"/><circle cx="272" cy="124" r="4" fill="#fde047"/><circle cx="251" cy="104" r="12" fill="#e0f2fe"/></svg>`;
+let cart={};
+
+function todos(){const P=current(),out=[],names=a=>a.slice(0,3).map(p=>pic(p)+" "+p.name).join(", ")+(a.length>3?" +"+(a.length-3):"");
+ const pend=S.products.filter(p=>!doneToday(p)),low=P.rows.filter(r=>r.before>.2).map(r=>r.p),ord=P.rows.filter(r=>r.q).map(r=>r.p),
+ exp=S.products.filter(p=>p.expiry&&diff(p.expiry,TODAY)<=7&&p.stock>0),ex=P.rows.filter(r=>r.cover>45).map(r=>r.p),f=upcoming()[0];
+ if(low.length)out.push([0,"🚨",L(`${low.length} products may run out`,`${low.length} సరుకులు అయిపోవచ్చు`),names(low),"Supplier Orders"]);
+ if(ord.length)out.push([25,"🚚",L(`Order ${ord.length} products`,`${ord.length} సరుకులు ఆర్డర్ చేయండి`),names(ord),"Supplier Orders"]);
+ if(exp.length)out.push([320,"⏰",L(`${exp.length} products expiring soon`,`${exp.length} సరుకుల గడువు దగ్గర పడింది`),names(exp),"Smart Pricing"]);
+ if(pend.length)out.push([45,"📝",L(`${pend.length} products not updated today`,`ఈ రోజు ${pend.length} సరుకుల లెక్క రాయలేదు`),names(pend),"Inventory"]);
+ if(ex.length)out.push([270,"🐢",L(`${ex.length} products selling slowly`,`${ex.length} సరుకులు నెమ్మదిగా అమ్ముడవుతున్నాయి`),names(ex),"Smart Pricing"]);
+ if(f)out.push([150,"🪔",L(`${f.name} in ${diff(f.date,TODAY)} days`,`${f.name} పండుగకు ${diff(f.date,TODAY)} రోజులు`),L("Check festival stock","పండుగ సరుకు చూడండి"),"Festival Calendar"]);
+ return out}
+/* share of products with no stockout, overstock or expiry problem */
+function health(){const P=current();return Math.round(100*P.rows.filter(r=>r.before<=.2&&r.cover<=45&&!(r.p.expiry&&diff(r.p.expiry,TODAY)<=3)).length/(P.rows.length||1))}
+function supplierText(name,rows){return L(`Hello ${name}, please send:`,`నమస్తే ${name}, దయచేసి ఇవి పంపండి:`)+"\n"+rows.map(r=>`${pic(r.p)} ${r.p.name} - ${r.q}`).join("\n")+"\n"+S.settings.store}
+
+const NEW={
+Home(){const h=health(),col=h>=75?"#16a34a":h>=50?"#d97706":"#dc2626",t=todos(),y=sales(add(TODAY,-1),add(TODAY,-1)).rev,td=sales(TODAY,TODAY).rev;
+ return `<div class="grid two"><section class=card style="text-align:center">${SHOP}<h3>${L("Welcome to","స్వాగతం")} ${esc(S.settings.store)} 👋</h3><button class=p data-go="Billing">🧾 ${L("Start billing","బిల్లింగ్ మొదలుపెట్టండి")}</button> <button id=say>🔊 ${L("Read today's tasks","ఈ రోజు పనులు వినండి")}</button></section>
+ <section class=card style="text-align:center"><h3>💚 ${L("Store health","షాప్ ఆరోగ్యం")}</h3><svg viewBox="0 0 120 120" style="max-width:170px;margin:auto"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ln)" stroke-width="14"/><circle cx="60" cy="60" r="48" fill="none" stroke="${col}" stroke-width="14" pathLength="100" stroke-dasharray="${h} 100" transform="rotate(-90 60 60)" stroke-linecap="round"/><text x="60" y="69" text-anchor="middle" style="font-size:28px;font-weight:700;fill:var(--tx)">${h}</text></svg>
+ <div class=note>${L("Out of 100: share of products with no stock or expiry problem","100 కి: సమస్య లేని సరుకుల శాతం")}</div><p>💰 ${L("Today","ఈ రోజు")}: <b>${money(td)}</b> &nbsp; ${L("Yesterday","నిన్న")}: <b>${money(y)}</b></p></section></div>`+
+ card("✅ "+L("Today's tasks","ఈ రోజు చేయాల్సిన పనులు"),t.map(x=>`<div class=todo style="--h:${x[0]}"><i>${x[1]}</i><div><b>${esc(x[2])}</b><br><span class=note>${esc(x[3])}</span></div><button data-go="${x[4]}">${L("Open","చూడండి")} ➜</button></div>`).join(""))},
+Billing(){const items=Object.entries(cart).map(([id,q])=>({p:S.products.find(p=>p.id===id),q})).filter(x=>x.p),total=sum(items.map(x=>x.q*x.p.price));
+ return card("🧾 "+L("Bill","బిల్")+" — "+money(total),items.length?table([L("Item","సరుకు"),L("Quantity","సంఖ్య"),L("Amount","మొత్తం")],items.map(x=>[nm(x.p),`<button data-less="${x.p.id}" aria-label="less">−</button> <b>${x.q}</b> <button data-buy="${x.p.id}" aria-label="more">+</button>`,money(x.q*x.p.price)]))+`<p><button class=p id=pay>✅ ${L("Complete sale","అమ్మకం పూర్తి చేయండి")}</button> <button id=clear>${L("Clear","తీసేయండి")}</button></p>`:`<div class=note>👇 ${L("Tap a picture to add it. Stock updates by itself when you complete the sale.","బొమ్మ మీద నొక్కండి. అమ్మకం పూర్తి చేస్తే నిల్వ దానంతట అదే మారుతుంది.")}</div>`)+
+ `<div class=tiles>${found().map((p,i)=>`<button class=tile style="--h:${i*47%360}" data-buy="${p.id}"><i>${pic(p)}</i><b>${esc(p.name)}</b><span>${money(p.price)}</span><span class=k>${p.stock} ${L("left","ఉన్నాయి")}</span></button>`).join("")}</div>`},
+"Supplier Orders"(){const g={};current().rows.filter(r=>r.q).forEach(r=>(g[r.p.supplier]??=[]).push(r));
+ return Object.entries(g).map(([name,rows],i)=>{const t=supplierText(name,rows);return card("🚚 "+esc(name),table([L("Item","సరుకు"),L("Quantity","సంఖ్య"),L("Cost","ధర")],rows.map(r=>[nm(r.p),r.q,money(r.q*r.p.cost)]))+
+ `<p><a href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener"><button class=p>💬 ${L("Send on WhatsApp","WhatsApp లో పంపండి")}</button></a> <button data-msg="${esc(name)}">📋 ${L("Copy message","మెసేజ్ కాపీ")}</button> <button data-sent="${esc(name)}">✅ ${L("Mark as ordered","ఆర్డర్ చేశాను")}</button></p>`)}).join("")||card("🎉",L("Nothing to order right now.","ఇప్పుడు ఆర్డర్ చేయాల్సింది లేదు."))},
+Help(){const steps=[["🧾","Sell items in Billing by tapping pictures.","బిల్లింగ్‌లో బొమ్మలు నొక్కి అమ్మండి."],["📦","At day end, check counts in Inventory.","రోజు చివర సరుకు నిల్వలో లెక్క చూడండి."],["🚚","Send orders from Supplier Orders.","సరఫరాదారు ఆర్డర్లు నుంచి ఆర్డర్ పంపండి."],["🪔","Check Festival Calendar before festivals.","పండుగలకు ముందు పండుగలు పేజీ చూడండి."],["🏷️","Use Discounts for slow or expiring items.","నెమ్మదిగా అమ్మే సరుకులకు డిస్కౌంట్లు చూడండి."]];
+ const words=[["Safety stock","Extra stock kept in case sales are higher or delivery is late.","అమ్మకం పెరిగినా, డెలివరీ ఆలస్యమైనా సరిపోయే అదనపు సరుకు."],["Lead time","Days between ordering and delivery.","ఆర్డర్ ఇచ్చాక సరుకు రావడానికి పట్టే రోజులు."],["Stockout","The product is finished.","సరుకు పూర్తిగా అయిపోవడం."],["Forecast","An estimate of future sales.","రాబోయే అమ్మకాల అంచనా."]];
+ return card("🌟 "+L("How to use","ఎలా వాడాలి"),steps.map((x,i)=>`<div class=todo style="--h:${i*70}"><i>${x[0]}</i><div><b>${i+1}.</b> ${L(x[1],x[2])}</div></div>`).join(""))+card("📖 "+L("Simple meanings","సులభమైన అర్థాలు"),table([L("Word","పదం"),L("Meaning","అర్థం")],words.map(w=>[w[0],`<div style="white-space:normal">${L(w[1],w[2])}</div>`])))}
+};
+const ORDER=["Home","Billing","Supplier Orders","Dashboard","Inventory","Sales Analytics","Demand Forecast","Reorder Planner","Smart Pricing","Festival Calendar","Notifications","Settings","Help"];
+
+function render(){
+ document.documentElement.dataset.theme=S.settings.theme;
+ $("#store").textContent=S.settings.store;$("#bell").textContent="🔔 "+alerts().length;
+ Object.assign(PAGES,NEW);document.body.classList.toggle("big",!!S.settings.big);$("#lang").textContent=te()?"English":"తెలుగు";
+ $("#nav").innerHTML=ORDER.map((k,i)=>`<button style="--h:${(i*53+255)%360}" data-go="${k}" class="${k===ui.page?"on":""}">${NPIC[k]} ${te()?TE[k]:k}</button>`).join("");
+ const f=document.activeElement,id=f?.dataset?.a;
+ $("#main").innerHTML=PAGES[ui.page]();
+ if(id)$(`[data-a="${id}"]`)?.focus();
+}
+const go=p=>{ui.page=p;ui.sure=false;render();scrollTo(0,0)};
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.go)return go(d.go);if(b.id==="bell")return go("Notifications");
+ if(b.id==="theme"){S.settings.theme=S.settings.theme==="dark"?"light":"dark";save();return render()}
+ if(b.id==="lang"){S.settings.lang=te()?"en":"te";save();return render()}
+ if(b.id==="big"){S.settings.big=!S.settings.big;save();return render()}
+ if(b.id==="say")return speak(todos().map(x=>x[2]).join(". "));
+ if(d.buy){const p=S.products.find(x=>x.id===d.buy);if((cart[p.id]||0)>=p.stock)return toast(L("No more stock","ఇంక నిల్వ లేదు"));cart[p.id]=(cart[p.id]||0)+1;return render()}
+ if(d.less){if(--cart[d.less]<=0)delete cart[d.less];return render()}
+ if(b.id==="clear"){cart={};return render()}
+ if(b.id==="pay"){let total=0;S.daily[TODAY]??={};Object.entries(cart).forEach(([id,q])=>{const p=S.products.find(x=>x.id===id);q=Math.min(q,p.stock);
+   const e=S.daily[TODAY][id]??={open:p.stock,received:0,sold:0,returns:0,damaged:0};e.sold=(+e.sold||0)+q;p.stock-=q;(S.extra[id]??={})[TODAY]=[e.sold,p.price];total+=q*p.price});
+  cart={};save();render();return toast("✅ "+money(total))}
+ if(d.msg){const t=supplierText(d.msg,current().rows.filter(r=>r.q&&r.p.supplier===d.msg)),fail=()=>toast("Copy is blocked in this browser");try{navigator.clipboard.writeText(t).then(()=>toast("Copied"),fail)}catch(x){fail()}return}
+ if(d.sent){current().rows.filter(r=>r.q&&r.p.supplier===d.sent).forEach(r=>r.p.onOrder+=r.q);save();render();return toast("✅")}
+ if(d.fest){ui.fest=d.fest;return render()}
+ if(d.del){S.events.splice(+d.del,1);save();return render()}
+ if(d.recv){const p=S.products.find(x=>x.id===d.recv),q=p.onOrder,t=S.daily[TODAY]?.[p.id];p.stock+=q;p.onOrder=0;if(t){t.received=(+t.received||0)+q}save();toast(q+" units received");return render()}
+ if(b.id==="saveDaily"){let n=0;const bad=[];S.daily[TODAY]??={};
+  S.products.forEach(p=>{const get=k=>$(`[data-d="${p.id}"][data-k="${k}"]`);if(!get("sold")||get("sold").value==="")return;
+   const v=Object.fromEntries(["received","sold","returns","damaged"].map(k=>[k,Math.max(0,Math.round(+get(k).value||0))]));
+   const open=S.daily[TODAY][p.id]?.open??p.stock,close=open+v.received+v.returns-v.sold-v.damaged;
+   if(close<0){bad.push(p.name);return}p.stock=close;S.daily[TODAY][p.id]={open,...v};(S.extra[p.id]??={})[TODAY]=[v.sold,p.price];n++});
+  save();render();return toast(bad.length?"Not saved (sold more than available): "+bad.join(", "):n?n+" products updated":"Enter units sold first")}
+ if(b.id==="place"){const r=current().rows.filter(x=>x.q);r.forEach(x=>x.p.onOrder+=x.q);save();render();return toast(r.length?`Orders recorded for ${r.length} products`:"Nothing to order")}
+ if(b.id==="copy"){const t="product,order_qty,cost,supplier\n"+current().rows.filter(r=>r.q).map(r=>[r.p.name,r.q,r.q*r.p.cost,r.p.supplier].join(",")).join("\n");
+  const fail=()=>toast("Copy is blocked in this browser");try{navigator.clipboard.writeText(t).then(()=>toast("Order plan copied"),fail)}catch(x){fail()}return}
+ if(b.id==="import"){let n=0,skip=0;$("#csv").value.trim().split(/\n/).forEach(l=>{const[d,id,u,pr]=l.split(",").map(x=>x.trim()),p=S.products.find(x=>x.id===id);
+   if(p&&/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(num(d))&&d<TODAY&&u!==""&&+u>=0){(S.imported[id]??={})[d]=[+u,+pr>0?+pr:p.price];n++}else skip++});
+  save();render();return toast(`${n} rows imported, ${skip} skipped`)}
+ if(b.id==="reset"){if(!ui.sure){ui.sure=true;return render()}try{localStorage.removeItem(KEY)}catch(x){}S=structuredClone(DEF);S.products=structuredClone(BASE.products);cache={};ui.sure=false;render();return toast("Reset done")}
+});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+ if(d.a){S.A[d.a]=Math.max(0,+t.value||0);save();return render()}
+ if(d.s){S.settings[d.s]=["horizon","remind"].includes(d.s)?Math.max(1,+t.value||1):t.value;save();return render()}
+ if(t.id==="sku")ui.sku=t.value;else if(t.id==="horizon"){S.settings.horizon=+t.value;save()}else if(t.id==="period"){S.settings.period=t.value;save()}
+ else if(t.id==="view")ui.view=t.value;else if(t.id==="from")ui.from=t.value;else if(t.id==="to")ui.to=t.value;else if(t.id==="disc")ui.disc=+t.value;else if(t.id==="only")ui.only=t.checked;else return;
+ render()});
+document.addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ if(e.target.id==="addForm"){if(!(+f.price>0&&+f.cost>0&&+f.pack>=1))return toast("Cost, price and pack size must be above zero");
+  const id="P"+String(1+Math.max(0,...S.products.map(p=>+p.id.slice(1)))).padStart(3,"0");
+  S.products.push({id,name:f.name,cat:f.cat,cost:+f.cost,price:+f.price,stock:Math.round(+f.stock),supplier:f.supplier,lead:Math.round(+f.lead),pack:Math.round(+f.pack),vol:+f.vol,shelf:0,onOrder:0,expiry:f.expiry});save();render();toast(f.name+" added as "+id)}
+ else{S.events.push({name:f.name,date:f.date,cat:f.cat,lift:+f.lift});save();render();toast("Event added")}});
+let st_;$("#search").addEventListener("input",()=>{clearTimeout(st_);st_=setTimeout(()=>{if(!["Billing","Inventory","Demand Forecast","Reorder Planner"].includes(ui.page))ui.page="Inventory";render()},250)});
+setTimeout(render,20);
+</script></body></html>
